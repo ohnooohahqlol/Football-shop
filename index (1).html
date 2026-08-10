@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GoalGear | อุปกรณ์พร้อม ลุยทุกแมตช์ คว้าชัยทุกสนาม</title>
+<meta name="description" content="GoalGear ร้านอุปกรณ์ฟุตบอลครบวงจร ลูกฟุตบอล เสื้อฟุตบอล รองเท้าสตั๊ด และอุปกรณ์เสริมคุณภาพดี">
+
+<!-- Google Fonts: Kanit (หัวข้อ ทรงสปอร์ตคอนเดนส์) + Prompt (เนื้อหา อ่านง่าย) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700;800&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  /* ==========================================================
+     DESIGN TOKENS
+     สีหลัก: ทองคำ (Gold) / สีรอง: ดำเข้ม (Deep Black)
+     คอนเซปต์: สนามฟุตบอลยามค่ำคืนใต้แสงไฟสเตเดียม + ป้ายสกอร์บอร์ดทอง
+  ========================================================== */
+  :root{
+    --gold: #D4AF37;
+    --gold-light: #F4D06F;
+    --gold-soft: rgba(212,175,55,0.16);
+    --gold-dark: #9C7A1E;
+
+    --ink: #0A0A0D;
+    --ink-2: #121216;
+    --surface: #17171D;
+    --surface-2: #1E1E26;
+    --line: rgba(212,175,55,0.18);
+
+    --text: #F5F3EC;
+    --text-muted: #A7A6B0;
+
+    --radius-lg: 24px;
+    --radius-md: 16px;
+    --radius-sm: 10px;
+
+    --shadow-gold: 0 10px 30px rgba(212,175,55,0.18);
+    --shadow-soft: 0 8px 24px rgba(0,0,0,0.35);
+
+    --ease: cubic-bezier(.4,0,.2,1);
+  }
+
+  *{ box-sizing: border-box; margin:0; padding:0; }
+  html{ scroll-behavior: smooth; }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
+  }
+
+  body{
+    background: var(--ink);
+    color: var(--text);
+    font-family:'Prompt', sans-serif;
+    line-height:1.65;
+    overflow-x:hidden;
+  }
+
+  h1,h2,h3,h4{
+    font-family:'Kanit', sans-serif;
+    letter-spacing:0.3px;
+  }
+
+  a{ color:inherit; text-decoration:none; }
+  ul{ list-style:none; }
+  img{ max-width:100%; display:block; }
+  button{ font-family:inherit; cursor:pointer; border:none; background:none; }
+
+  .container{
+    width:100%;
+    max-width:1200px;
+    margin:0 auto;
+    padding:0 24px;
+  }
+
+  /* subtle "goal net" texture used as ambient background pattern */
+  .net-texture{
+    position:absolute; inset:0;
+    background-image:
+      repeating-linear-gradient(45deg, rgba(212,175,55,0.05) 0px, rgba(212,175,55,0.05) 1px, transparent 1px, transparent 22px),
+      repeating-linear-gradient(-45deg, rgba(212,175,55,0.05) 0px, rgba(212,175,55,0.05) 1px, transparent 1px, transparent 22px);
+    pointer-events:none;
+  }
+
+  /* ==========================================================
+     NAVBAR — Glass effect, sticky
+  ========================================================== */
+  .navbar{
+    position:fixed; top:0; left:0; right:0;
+    z-index:1000;
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    background: rgba(10,10,13,0.55);
+    border-bottom:1px solid var(--line);
+    transition: background .35s var(--ease), box-shadow .35s var(--ease);
+  }
+  .navbar.scrolled{
+    background: rgba(10,10,13,0.85);
+    box-shadow: var(--shadow-soft);
+  }
+  .nav-inner{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 24px;
+    max-width:1200px; margin:0 auto;
+  }
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .brand img{
+    width:42px; height:42px; border-radius:50%;
+    object-fit:cover;
+    border:2px solid var(--gold);
+  }
+  .brand-name{
+    font-weight:700; font-size:1.25rem;
+    color:var(--gold-light);
+  }
+
+  .nav-links{
+    display:flex; gap:8px;
+    align-items:center;
+  }
+  .nav-links a{
+    padding:10px 18px;
+    font-size:0.95rem; font-weight:500;
+    border-radius:999px;
+    color:var(--text-muted);
+    transition: color .25s var(--ease), background .25s var(--ease);
+    position:relative;
+  }
+  .nav-links a:hover{ color:var(--text); background:rgba(212,175,55,0.08); }
+  .nav-links a.active{ color:var(--ink); background:var(--gold); font-weight:600; }
+
+  .nav-toggle{
+    display:none;
+    flex-direction:column; gap:5px;
+    width:34px; height:34px;
+    align-items:center; justify-content:center;
+  }
+  .nav-toggle span{
+    width:22px; height:2px; background:var(--gold);
+    transition: transform .3s var(--ease), opacity .3s var(--ease);
+  }
+  .nav-toggle.open span:nth-child(1){ transform:translateY(7px) rotate(45deg); }
+  .nav-toggle.open span:nth-child(2){ opacity:0; }
+  .nav-toggle.open span:nth-child(3){ transform:translateY(-7px) rotate(-45deg); }
+
+  /* ==========================================================
+     HERO
+  ========================================================== */
+  .hero{
+    position:relative;
+    min-height:100vh;
+    display:flex; align-items:center;
+    padding-top:90px;
+    overflow:hidden;
+  }
+  .hero-bg{
+    position:absolute; inset:0;
+    background-image:
+      linear-gradient(180deg, rgba(8,8,10,0.55) 0%, rgba(8,8,10,0.85) 55%, var(--ink) 100%),
+      url('https://www.shutterstock.com/image-vector/soccer-event-tournament-vector-background-260nw-2756271679.jpg');
+    background-size: cover;
+    background-position: center;
+    filter: saturate(1.05);
+    transform: scale(1.06);
+    animation: heroPan 18s ease-in-out infinite alternate;
+  }
+  @keyframes heroPan{
+    from{ transform: scale(1.06) translateY(0); }
+    to{ transform: scale(1.1) translateY(-1.5%); }
+  }
+
+  .hero-inner{
+    position:relative; z-index:2;
+    max-width:1200px; margin:0 auto;
+    padding:0 24px;
+    display:flex; flex-direction:column; align-items:flex-start;
+    gap:22px;
+  }
+
+  .hero-logo{
+    width:88px; height:88px; border-radius:50%;
+    border:3px solid var(--gold);
+    box-shadow: var(--shadow-gold);
+    object-fit:cover;
+    opacity:0; transform:translateY(18px);
+    animation: revealUp .8s var(--ease) forwards;
+  }
+
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:7px 16px;
+    border:1px solid var(--gold);
+    border-radius:999px;
+    font-size:0.8rem; letter-spacing:1.5px;
+    color:var(--gold-light);
+    background:rgba(212,175,55,0.08);
+    opacity:0; transform:translateY(18px);
+    animation: revealUp .8s var(--ease) .1s forwards;
+  }
+
+  .hero h1{
+    font-size: clamp(2.6rem, 6vw, 5rem);
+    font-weight:800;
+    line-height:1.05;
+    color:var(--text);
+    opacity:0; transform:translateY(18px);
+    animation: revealUp .8s var(--ease) .2s forwards;
+  }
+  .hero h1 span{ color:var(--gold); }
+
+  .hero p.slogan{
+    font-size: clamp(1.05rem, 2.2vw, 1.4rem);
+    color:var(--gold-light);
+    font-weight:500;
+    max-width:640px;
+    opacity:0; transform:translateY(18px);
+    animation: revealUp .8s var(--ease) .3s forwards;
+  }
+
+  .hero-actions{
+    display:flex; gap:16px; flex-wrap:wrap;
+    opacity:0; transform:translateY(18px);
+    animation: revealUp .8s var(--ease) .4s forwards;
+  }
+
+  .btn{
+    padding:15px 34px;
+    border-radius:999px;
+    font-weight:600; font-size:1rem;
+    display:inline-flex; align-items:center; gap:10px;
+    transition: transform .25s var(--ease), box-shadow .25s var(--ease), background .25s var(--ease);
+  }
+  .btn-primary{
+    background: linear-gradient(135deg, var(--gold-light), var(--gold));
+    color:#161610;
+    box-shadow: var(--shadow-gold);
+  }
+  .btn-primary:hover{ transform:translateY(-3px); box-shadow:0 16px 34px rgba(212,175,55,0.32); }
+  .btn-ghost{
+    border:1px solid rgba(245,243,236,0.25);
+    color:var(--text);
+    background:rgba(255,255,255,0.04);
+  }
+  .btn-ghost:hover{ border-color:var(--gold); color:var(--gold-light); transform:translateY(-3px); }
+
+  /* Scoreboard-style stat strip — เอกลักษณ์ของหน้านี้ */
+  .scoreboard{
+    display:flex; gap:0;
+    margin-top:18px;
+    border:1px solid var(--line);
+    border-radius:var(--radius-md);
+    overflow:hidden;
+    background:rgba(18,18,22,0.6);
+    backdrop-filter: blur(10px);
+    opacity:0; transform:translateY(18px);
+    animation: revealUp .8s var(--ease) .5s forwards;
+  }
+  .score-cell{
+    padding:16px 26px;
+    text-align:left;
+    border-right:1px solid var(--line);
+  }
+  .score-cell:last-child{ border-right:none; }
+  .score-num{
+    font-family:'Kanit', sans-serif;
+    font-size:1.6rem; font-weight:700; color:var(--gold);
+    display:block;
+  }
+  .score-label{ font-size:0.78rem; color:var(--text-muted); }
+
+  @keyframes revealUp{
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  .scroll-cue{
+    position:absolute; bottom:26px; left:50%; transform:translateX(-50%);
+    width:26px; height:42px; border:2px solid rgba(212,175,55,0.5);
+    border-radius:20px; z-index:2;
+  }
+  .scroll-cue::before{
+    content:''; position:absolute; top:8px; left:50%; transform:translateX(-50%);
+    width:4px; height:8px; background:var(--gold);
+    border-radius:2px;
+    animation: cueMove 1.6s ease-in-out infinite;
+  }
+  @keyframes cueMove{
+    0%{ opacity:1; top:8px; } 70%{ opacity:0; top:20px; } 100%{ opacity:0; top:8px; }
+  }
+
+  /* ==========================================================
+     SECTION HEADER (shared)
+  ========================================================== */
+  .section{ padding:110px 0; position:relative; }
+  .section-tight{ padding:90px 0; }
+  .section-header{
+    text-align:center;
+    max-width:640px; margin:0 auto 56px;
+  }
+  .section-header .eyebrow{ margin-bottom:16px; position:static; display:inline-flex; }
+  .section-header h2{
+    font-size: clamp(1.9rem, 4vw, 2.6rem);
+    font-weight:700; margin-bottom:14px;
+  }
+  .section-header h2 span{ color:var(--gold); }
+  .section-header p{ color:var(--text-muted); font-size:1.02rem; }
+
+  .reveal{
+    opacity:0; transform:translateY(28px);
+    transition: opacity .7s var(--ease), transform .7s var(--ease);
+  }
+  .reveal.in-view{ opacity:1; transform:translateY(0); }
+
+  /* ==========================================================
+     ABOUT
+  ========================================================== */
+  .about{ background: var(--ink-2); }
+  .about-grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:56px;
+    align-items:center;
+  }
+  .about-visual{
+    position:relative;
+    border-radius:var(--radius-lg);
+    overflow:hidden;
+    aspect-ratio: 4/3;
+    box-shadow: var(--shadow-soft);
+    border:1px solid var(--line);
+  }
+  .about-visual img{
+    width:100%; height:100%; object-fit:cover;
+  }
+  .about-visual::after{
+    content:'';
+    position:absolute; inset:0;
+    background: linear-gradient(160deg, rgba(212,175,55,0.18), transparent 60%);
+  }
+  .about-badge{
+    position:absolute; bottom:18px; left:18px;
+    background:rgba(10,10,13,0.72);
+    backdrop-filter: blur(8px);
+    border:1px solid var(--gold);
+    border-radius:var(--radius-sm);
+    padding:12px 18px;
+    font-size:0.85rem;
+    color:var(--gold-light);
+  }
+
+  .about-text h3{
+    font-size:1.7rem; margin-bottom:18px; font-weight:700;
+  }
+  .about-text p{
+    color:var(--text-muted); margin-bottom:24px; font-size:1rem;
+  }
+  .about-features{
+    display:grid; grid-template-columns:1fr 1fr; gap:16px;
+  }
+  .feature-item{
+    display:flex; align-items:flex-start; gap:12px;
+    padding:16px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius-md);
+    transition: transform .25s var(--ease), border-color .25s var(--ease);
+  }
+  .feature-item:hover{ transform:translateY(-4px); border-color:var(--gold); }
+  .feature-icon{
+    width:38px; height:38px; flex-shrink:0;
+    border-radius:50%;
+    background:var(--gold-soft);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--gold);
+    font-weight:700;
+  }
+  .feature-item h4{ font-size:0.95rem; margin-bottom:4px; }
+  .feature-item p{ font-size:0.82rem; color:var(--text-muted); margin:0; }
+
+  /* ==========================================================
+     PRODUCTS
+  ========================================================== */
+  .filters{
+    display:flex; flex-wrap:wrap; gap:12px;
+    justify-content:center;
+    margin-bottom:48px;
+  }
+  .filter-btn{
+    padding:11px 24px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--text-muted);
+    font-weight:500; font-size:0.9rem;
+    transition: all .25s var(--ease);
+  }
+  .filter-btn:hover{ color:var(--text); border-color:var(--gold); }
+  .filter-btn.active{
+    background: linear-gradient(135deg, var(--gold-light), var(--gold));
+    color:#161610; font-weight:600;
+    border-color:transparent;
+    box-shadow: var(--shadow-gold);
+  }
+
+  .product-grid{
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap:26px;
+  }
+
+  .product-card{
+    background: var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius-lg);
+    overflow:hidden;
+    display:flex; flex-direction:column;
+    transition: transform .35s var(--ease), box-shadow .35s var(--ease), border-color .35s var(--ease);
+    opacity:0; transform: translateY(24px) scale(.97);
+  }
+  .product-card.show{
+    animation: cardIn .5s var(--ease) forwards;
+  }
+  @keyframes cardIn{
+    to{ opacity:1; transform: translateY(0) scale(1); }
+  }
+  .product-card:hover{
+    transform: translateY(-8px);
+    box-shadow: 0 18px 40px rgba(0,0,0,0.45), 0 0 0 1px var(--gold);
+    border-color: var(--gold);
+  }
+
+  .product-media{
+    position:relative;
+    aspect-ratio: 1/1;
+    background:#0e0e12;
+    overflow:hidden;
+  }
+  .product-media img{
+    width:100%; height:100%; object-fit:contain;
+    padding:14px;
+    transition: transform .5s var(--ease);
+  }
+  .product-card:hover .product-media img{ transform: scale(1.08); }
+
+  .product-cat{
+    position:absolute; top:12px; left:12px;
+    background:rgba(10,10,13,0.75);
+    backdrop-filter: blur(6px);
+    color:var(--gold-light);
+    font-size:0.7rem; font-weight:600;
+    padding:6px 12px;
+    border-radius:999px;
+    border:1px solid var(--gold-soft);
+  }
+
+  .product-body{
+    padding:18px 20px 20px;
+    display:flex; flex-direction:column; gap:10px;
+    flex:1;
+  }
+  .product-name{
+    font-size:0.98rem; font-weight:600; color:var(--text);
+    line-height:1.4;
+    min-height:2.7em;
+  }
+  .product-price{
+    font-family:'Kanit', sans-serif;
+    font-size:1.3rem; font-weight:700; color:var(--gold);
+  }
+  .product-order{
+    margin-top:auto;
+    width:100%;
+    padding:12px;
+    border-radius:var(--radius-sm);
+    background:transparent;
+    border:1.5px solid var(--gold);
+    color:var(--gold-light);
+    font-weight:600; font-size:0.9rem;
+    transition: all .25s var(--ease);
+  }
+  .product-order:hover{
+    background: linear-gradient(135deg, var(--gold-light), var(--gold));
+    color:#161610;
+  }
+
+  .empty-state{
+    grid-column: 1 / -1;
+    text-align:center;
+    padding:60px 20px;
+    color:var(--text-muted);
+  }
+
+  /* ==========================================================
+     CONTACT
+  ========================================================== */
+  .contact{ background: var(--ink-2); }
+  .contact-grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:40px;
+  }
+  .contact-cards{ display:flex; flex-direction:column; gap:16px; }
+  .contact-card{
+    display:flex; align-items:center; gap:18px;
+    padding:20px 22px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius-md);
+    transition: transform .25s var(--ease), border-color .25s var(--ease);
+  }
+  .contact-card:hover{ transform:translateX(6px); border-color:var(--gold); }
+  .contact-icon{
+    width:48px; height:48px; border-radius:50%;
+    background:var(--gold-soft);
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.3rem; flex-shrink:0;
+  }
+  .contact-card h4{ font-size:0.95rem; margin-bottom:3px; }
+  .contact-card p{ font-size:0.85rem; color:var(--text-muted); }
+
+  .map-wrap{
+    border-radius:var(--radius-lg);
+    overflow:hidden;
+    border:1px solid var(--line);
+    box-shadow: var(--shadow-soft);
+    min-height:340px;
+  }
+  .map-wrap iframe{ width:100%; height:100%; min-height:340px; border:0; filter: grayscale(0.25) contrast(1.05); }
+
+  /* ==========================================================
+     FOOTER
+  ========================================================== */
+  footer{
+    background: var(--ink);
+    border-top:1px solid var(--line);
+    padding:56px 0 26px;
+  }
+  .footer-top{
+    display:flex; justify-content:space-between; align-items:flex-start;
+    flex-wrap:wrap; gap:32px;
+    padding-bottom:32px;
+    border-bottom:1px solid var(--line);
+    margin-bottom:24px;
+  }
+  .footer-brand{ display:flex; align-items:center; gap:12px; }
+  .footer-brand img{ width:46px; height:46px; border-radius:50%; border:2px solid var(--gold); object-fit:cover; }
+  .footer-brand h3{ color:var(--gold-light); font-size:1.2rem; }
+  .footer-brand p{ font-size:0.82rem; color:var(--text-muted); margin-top:2px; }
+
+  .footer-social{ display:flex; gap:12px; }
+  .footer-social a{
+    width:42px; height:42px; border-radius:50%;
+    border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.1rem; color:var(--gold-light);
+    transition: all .25s var(--ease);
+  }
+  .footer-social a:hover{ background:var(--gold); color:#161610; transform:translateY(-3px); }
+
+  .footer-bottom{
+    display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:12px;
+    font-size:0.82rem; color:var(--text-muted);
+  }
+  .footer-bottom a{ color:var(--text-muted); }
+  .footer-bottom a:hover{ color:var(--gold-light); }
+
+  .back-to-top{
+    position:fixed; right:24px; bottom:24px;
+    width:48px; height:48px; border-radius:50%;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold));
+    color:#161610; font-weight:700;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: var(--shadow-gold);
+    opacity:0; visibility:hidden; transform:translateY(10px);
+    transition: all .3s var(--ease);
+    z-index:900;
+  }
+  .back-to-top.visible{ opacity:1; visibility:visible; transform:translateY(0); }
+  .back-to-top:hover{ transform:translateY(-4px); }
+
+  /* ==========================================================
+     RESPONSIVE
+  ========================================================== */
+  @media (max-width: 980px){
+    .about-grid{ grid-template-columns:1fr; }
+    .contact-grid{ grid-template-columns:1fr; }
+    .product-grid{ grid-template-columns: repeat(3, 1fr); }
+  }
+
+  @media (max-width: 760px){
+    .nav-links{
+      position:fixed; top:70px; right:0; left:0;
+      flex-direction:column; align-items:stretch;
+      background: rgba(10,10,13,0.97);
+      backdrop-filter: blur(14px);
+      border-bottom:1px solid var(--line);
+      padding:14px 20px;
+      gap:6px;
+      transform: translateY(-130%);
+      transition: transform .35s var(--ease);
+    }
+    .nav-links.open{ transform:translateY(0); }
+    .nav-links a{ text-align:center; padding:14px; }
+    .nav-toggle{ display:flex; }
+
+    .scoreboard{ flex-direction:column; }
+    .score-cell{ border-right:none; border-bottom:1px solid var(--line); }
+    .score-cell:last-child{ border-bottom:none; }
+
+    .about-features{ grid-template-columns:1fr; }
+    .product-grid{ grid-template-columns: repeat(2, 1fr); }
+    .footer-top{ flex-direction:column; }
+  }
+
+  @media (max-width: 460px){
+    .product-grid{ grid-template-columns: 1fr 1fr; gap:14px; }
+    .product-body{ padding:12px 14px 14px; }
+    .product-name{ font-size:0.85rem; min-height:2.4em; }
+    .product-price{ font-size:1.05rem; }
+    .btn{ padding:13px 24px; font-size:0.92rem; }
+    .section{ padding:70px 0; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ============================================================
+       NAVBAR
+  ============================================================= -->
+  <header class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a href="#home" class="brand">
+        <img src="https://www.shutterstock.com/image-vector/soccer-ball-football-logo-sport-260nw-2323434727.jpg" alt="โลโก้ GoalGear">
+        <span class="brand-name">GoalGear</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="#home" class="nav-link active">หน้าแรก</a>
+        <a href="#products" class="nav-link">สินค้า</a>
+        <a href="#about" class="nav-link">เกี่ยวกับเรา</a>
+        <a href="#contact" class="nav-link">ติดต่อ</a>
+      </nav>
+
+      <button class="nav-toggle" id="navToggle" aria-label="เปิดเมนู">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       1. HERO
+  ============================================================= -->
+  <section class="hero" id="home">
+    <div class="hero-bg"></div>
+    <div class="net-texture"></div>
+
+    <div class="hero-inner">
+      <img class="hero-logo" src="https://www.shutterstock.com/image-vector/soccer-ball-football-logo-sport-260nw-2323434727.jpg" alt="โลโก้ GoalGear">
+
+      <span class="eyebrow">ร้านอุปกรณ์ฟุตบอลครบวงจร</span>
+
+      <h1>Goal<span>Gear</span></h1>
+
+      <p class="slogan">อุปกรณ์พร้อม ลุยทุกแมตช์ คว้าชัยทุกสนาม</p>
+
+      <div class="hero-actions">
+        <a href="#products" class="btn btn-primary">ดูสินค้า</a>
+        <a href="#about" class="btn btn-ghost">รู้จักเรา</a>
+      </div>
+
+      <div class="scoreboard">
+        <div class="score-cell">
+          <span class="score-num">10+</span>
+          <span class="score-label">สินค้าคัดสรร</span>
+        </div>
+        <div class="score-cell">
+          <span class="score-num">4</span>
+          <span class="score-label">หมวดหมู่ครบ</span>
+        </div>
+        <div class="score-cell">
+          <span class="score-num">100%</span>
+          <span class="score-label">ของแท้ทุกชิ้น</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="scroll-cue"></div>
+  </section>
+
+  <!-- ============================================================
+       2. ABOUT
+  ============================================================= -->
+  <section class="section about" id="about">
+    <div class="container">
+      <div class="about-grid">
+
+        <div class="about-visual reveal">
+          <img src="https://www.shutterstock.com/image-vector/soccer-event-tournament-vector-background-260nw-2756271679.jpg" alt="บรรยากาศสนามฟุตบอล GoalGear">
+          <span class="about-badge">⚽ พร้อมลุยทุกสนาม</span>
+        </div>
+
+        <div class="about-text reveal">
+          <span class="eyebrow" style="position:static; display:inline-flex; margin-bottom:16px;">เกี่ยวกับเรา</span>
+          <h3>ร้านฟุตบอลสำหรับคนที่รักเกมนี้จริงจัง</h3>
+          <p>ร้านอุปกรณ์ฟุตบอลครบวงจร สำหรับคนรักฟุตบอลทุกระดับ เราคัดสรรลูกฟุตบอล เสื้อฟุตบอล รองเท้าสตั๊ด และอุปกรณ์เสริมคุณภาพดี พร้อมให้คุณเลือกอุปกรณ์ที่เหมาะกับสไตล์การเล่น เพื่อให้พร้อมลุยทุกสนามและทุกการแข่งขัน</p>
+
+          <div class="about-features">
+            <div class="feature-item">
+              <div class="feature-icon">✓</div>
+              <div><h4>ของแท้ 100%</h4><p>นำเข้าจากแบรนด์ชั้นนำ</p></div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon">⚡</div>
+              <div><h4>จัดส่งรวดเร็ว</h4><p>ทั่วประเทศทุกวัน</p></div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon">🎯</div>
+              <div><h4>คัดสรรคุณภาพ</h4><p>เหมาะกับทุกสไตล์การเล่น</p></div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon">💬</div>
+              <div><h4>ให้คำปรึกษา</h4><p>เลือกอุปกรณ์ให้ตรงใจ</p></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       3. PRODUCTS
+  ============================================================= -->
+  <section class="section" id="products">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="eyebrow" style="position:static; display:inline-flex;">คลังอุปกรณ์</span>
+        <h2>สินค้า<span>ของเรา</span></h2>
+        <p>เลือกอุปกรณ์คุณภาพจากแบรนด์ชั้นนำ ครบทุกหมวดที่นักเตะต้องการ</p>
+      </div>
+
+      <div class="filters reveal" id="filters">
+        <button class="filter-btn active" data-filter="ทั้งหมด">ทั้งหมด</button>
+        <button class="filter-btn" data-filter="ลูกฟุตบอล">ลูกฟุตบอล</button>
+        <button class="filter-btn" data-filter="เสื้อผ้าฟุตบอล">เสื้อผ้าฟุตบอล</button>
+        <button class="filter-btn" data-filter="รองเท้าฟุตบอล">รองเท้าฟุตบอล</button>
+        <button class="filter-btn" data-filter="อุปกรณ์ฟุตบอล">อุปกรณ์ฟุตบอล</button>
+      </div>
+
+      <div class="product-grid" id="productGrid">
+        <!-- การ์ดสินค้าถูกสร้างด้วย JavaScript จากข้อมูล products[] ด้านล่าง -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       4. CONTACT
+  ============================================================= -->
+  <section class="section contact" id="contact">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="eyebrow" style="position:static; display:inline-flex;">ติดต่อเรา</span>
+        <h2>พร้อม<span>คุยกับคุณ</span></h2>
+        <p>สอบถามสินค้า สั่งซื้อ หรือขอคำแนะนำได้ทุกช่องทางด้านล่าง</p>
+      </div>
+
+      <div class="contact-grid">
+        <div class="contact-cards reveal">
+          <a class="contact-card" href="https://facebook.com/GoalGear" target="_blank" rel="noopener">
+            <div class="contact-icon">📘</div>
+            <div><h4>Facebook</h4><p>GoalGear</p></div>
+          </a>
+          <a class="contact-card" href="https://line.me/R/ti/p/~GoalGear" target="_blank" rel="noopener">
+            <div class="contact-icon">💬</div>
+            <div><h4>LINE</h4><p>@GoalGear</p></div>
+          </a>
+          <a class="contact-card" href="tel:0891234567">
+            <div class="contact-icon">📞</div>
+            <div><h4>โทรศัพท์</h4><p>089-123-4567</p></div>
+          </a>
+        </div>
+
+        <div class="map-wrap reveal">
+          <iframe
+            src="https://www.google.com/maps?q=สนามฟุตบอล%20กรุงเทพมหานคร&output=embed"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            title="แผนที่ร้าน GoalGear"></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       5. FOOTER
+  ============================================================= -->
+  <footer>
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <img src="https://www.shutterstock.com/image-vector/soccer-ball-football-logo-sport-260nw-2323434727.jpg" alt="โลโก้ GoalGear">
+          <div>
+            <h3>GoalGear</h3>
+            <p>อุปกรณ์พร้อม ลุยทุกแมตช์ คว้าชัยทุกสนาม</p>
+          </div>
+        </div>
+
+        <div class="footer-social">
+          <a href="https://facebook.com/GoalGear" target="_blank" rel="noopener" aria-label="Facebook">📘</a>
+          <a href="https://line.me/R/ti/p/~GoalGear" target="_blank" rel="noopener" aria-label="LINE">💬</a>
+          <a href="tel:0891234567" aria-label="โทรศัพท์">📞</a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 GoalGear. สงวนลิขสิทธิ์ทุกประการ</span>
+        <span>ออกแบบด้วย ⚽ เพื่อคนรักฟุตบอล</span>
+      </div>
+    </div>
+  </footer>
+
+  <button class="back-to-top" id="backToTop" aria-label="กลับขึ้นด้านบน">↑</button>
+
+  <script>
+    /* ============================================================
+       DATA — สินค้าทั้งหมด (แก้ไข/เพิ่มสินค้าได้ที่นี่)
+    ============================================================= */
+    const products = [
+      { name:"adidas FIFA World Cup 2026 Trionda", price:1800, category:"ลูกฟุตบอล", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSv0ZK_z_Z4bIV26RLTf7gHmPNrOriZUO2ahMpfTXSimw&s" },
+      { name:"Nike Flight Football", price:2000, category:"ลูกฟุตบอล", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQhjLCxE5gvHJUrvHccViX-InL2DMRY1oJrJpoVfIyuNEm5UZhOh1d1XsY&s=10" },
+      { name:"adidas Real Madrid Home Jersey", price:2800, category:"เสื้อผ้าฟุตบอล", img:"https://www.messisport.com/52101-large_default/a8343-adidas-real-madrid-2526-home-jersey.jpg" },
+      { name:"Nike FC Barcelona Home Jersey", price:2800, category:"เสื้อผ้าฟุตบอล", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTkFUnhx-DOVhom43QCF-o2ifvkzQMXuXyj_THJR0mCBg&s" },
+      { name:"PUMA Manchester City Home Jersey", price:2800, category:"เสื้อผ้าฟุตบอล", img:"https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,w_2000,h_2000/global/780338/01/fnd/THA/fmt/png/Manchester-City-25/26-Home-Jersey-Men" },
+      { name:"Nike Mercurial Vapor 16", price:3500, category:"รองเท้าฟุตบอล", img:"https://d2cva83hdk3bwc.cloudfront.net/FQ8693-301-nike-mercurial-vapor-16-elite-ag-prism-pack-1.jpg" },
+      { name:"adidas Predator League", price:2800, category:"รองเท้าฟุตบอล", img:"https://assets.adidas.com/images/w_500,f_auto,q_auto/bca47e9fd2a747b884ebf1bd8e26f827_9366/Predator_League_Firm_Ground_IF6348_22_model.jpg" },
+      { name:"adidas Predator Goalkeeper Gloves", price:1500, category:"อุปกรณ์ฟุตบอล", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQjKuWZSbITQOqfJ1kq2qByD5RvPZf-9VGD7CNS5jtKfRQ6ywSGKDb7g0Py&s=10" },
+      { name:"Nike Mercurial Lite Shin Guards", price:899, category:"อุปกรณ์ฟุตบอล", img:"https://xcdn.next.co.uk/common/items/default/default/itemimages/3_4Ratio/product/lge/651846s.jpg?im=Resize,width=750" },
+      { name:"Nike Academy Soccer Ball Pump", price:499, category:"อุปกรณ์ฟุตบอล", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSFJq7wwTiZhgL2Wy4j1W-GyYduqAJBxiNlOctVHqAM6c8-342RLGS-qO0&s=10" }
+    ];
+
+    const productGrid = document.getElementById('productGrid');
+    const filterButtons = document.querySelectorAll('.filter-btn');
+
+    /* สร้างการ์ดสินค้าจากข้อมูล */
+    function renderProducts(filter){
+      productGrid.innerHTML = '';
+      const filtered = filter === 'ทั้งหมด' ? products : products.filter(p => p.category === filter);
+
+      if(filtered.length === 0){
+        productGrid.innerHTML = '<div class="empty-state">ไม่พบสินค้าในหมวดหมู่นี้</div>';
+        return;
+      }
+
+      filtered.forEach((p, i) => {
+        const card = document.createElement('div');
+        card.className = 'product-card';
+        card.innerHTML = `
+          <div class="product-media">
+            <span class="product-cat">${p.category}</span>
+            <img src="${p.img}" alt="${p.name}" loading="lazy">
+          </div>
+          <div class="product-body">
+            <div class="product-name">${p.name}</div>
+            <div class="product-price">${p.price.toLocaleString('th-TH')}฿</div>
+            <button class="product-order" data-name="${p.name}">สั่งซื้อ</button>
+          </div>
+        `;
+        productGrid.appendChild(card);
+
+        /* ทยอยแสดงการ์ดแบบมีดีเลย์เล็กน้อยเพื่อความลื่นไหล */
+        setTimeout(() => card.classList.add('show'), i * 60);
+      });
+    }
+
+    renderProducts('ทั้งหมด');
+
+    /* Filter ตามหมวดหมู่ */
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderProducts(btn.dataset.filter);
+      });
+    });
+
+    /* ปุ่มสั่งซื้อ -> พาไปยัง section ติดต่อ พร้อมข้อความแจ้งชื่อสินค้า */
+    productGrid.addEventListener('click', (e) => {
+      const btn = e.target.closest('.product-order');
+      if(!btn) return;
+      const name = btn.dataset.name;
+      document.getElementById('contact').scrollIntoView({ behavior:'smooth' });
+      btn.textContent = 'สนใจสินค้านี้ ↗ ทักไลน์ได้เลย';
+      setTimeout(() => { btn.textContent = 'สั่งซื้อ'; }, 2200);
+    });
+
+    /* ============================================================
+       NAVBAR: เปลี่ยนพื้นหลังเมื่อเลื่อน + ไฮไลต์เมนูตาม section
+    ============================================================= */
+    const navbar = document.getElementById('navbar');
+    const navToggle = document.getElementById('navToggle');
+    const navLinks = document.getElementById('navLinks');
+    const backToTop = document.getElementById('backToTop');
+    const sections = document.querySelectorAll('section[id]');
+    const navLinkEls = document.querySelectorAll('.nav-link');
+
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 40);
+      backToTop.classList.toggle('visible', window.scrollY > 500);
+
+      let current = '';
+      sections.forEach(sec => {
+        const top = sec.offsetTop - 120;
+        if(window.scrollY >= top) current = sec.getAttribute('id');
+      });
+      navLinkEls.forEach(link => {
+        link.classList.toggle('active', link.getAttribute('href') === '#' + current);
+      });
+    });
+
+    /* เมนูมือถือ (hamburger) */
+    navToggle.addEventListener('click', () => {
+      navToggle.classList.toggle('open');
+      navLinks.classList.toggle('open');
+    });
+    navLinkEls.forEach(link => {
+      link.addEventListener('click', () => {
+        navToggle.classList.remove('open');
+        navLinks.classList.remove('open');
+      });
+    });
+
+    /* ปุ่มกลับขึ้นบน */
+    backToTop.addEventListener('click', () => {
+      window.scrollTo({ top:0, behavior:'smooth' });
+    });
+
+    /* ============================================================
+       SCROLL REVEAL ANIMATION ด้วย IntersectionObserver
+    ============================================================= */
+    const revealEls = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if(entry.isIntersecting){
+          entry.target.classList.add('in-view');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    revealEls.forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
